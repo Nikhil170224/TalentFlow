@@ -72,7 +72,7 @@ If you prefer to run the backend and frontend separately on your local machine:
 
 ---
 
-## 🧠 How the AI Matching Works (Plain English)
+## 🧠 How the AI Matching Works
 
 The core matching engine compares a candidate's resume text against a Job Description (JD) using two standard Natural Language Processing (NLP) techniques: **TF-IDF** and **Cosine Similarity**.
 
@@ -92,31 +92,6 @@ Instead of counting how many keywords match directly, we measure the **angle** b
 * A cosine similarity of `0.0` (0%) means there is no keyword overlap.
 
 **Why Cosine Similarity?** Because it is **length-invariant**. It measures the *direction* rather than the size of the vectors. This prevents a candidate from scoring 100% simply by copy-pasting a dictionary or writing a 20-page resume (which would inflate term counts but expand vector magnitude).
-
----
-
-## 🎙️ Interview Defense: Defensible SaaS Architecture Decisions
-
-As an entry-level Java/Python/AI-ML engineer, you should be prepared to defend your code and architecture choices in technical interviews. Below are key questions interviewers may ask about TalentFlow:
-
-### Q1: Why did you write TF-IDF and Cosine Similarity from scratch instead of using `scikit-learn` or `numpy`?
-* **Production Reason**: Standard Python machine learning packages (`scikit-learn`, `numpy`) rely heavily on compiled C-extensions. On newer environments (like Python 3.14 on Windows), pre-compiled binary wheels are often unavailable, forcing slow compilation from source which fails if MSVC/GCC linkers are misconfigured.
-* **Under-the-Hood Understanding**: Writing these algorithms in pure Python demonstrates a ground-up mathematical understanding of vector space models, tokenization, term-frequency weights, and dot product calculations, rather than just importing libraries. It makes the engine lightweight, fast, and instantly runnable on any platform without compiling binary files.
-
-### Q2: How does this simple AI matching engine defend against "Keyword Stuffing" (candidates hiding matching skills in white text to game the ATS)?
-* **Vulnerability**: Keyword-matching engines (including standard TF-IDF) can be tricked if a candidate appends a list of required skills to their resume in 1pt white font.
-* **Defensive Solutions**:
-  1. **Out-of-Vocabulary Filtering**: We can strip words from the resume that do not appear in a standard dictionary or predefined skills corpus.
-  2. **PDF Parser Checks**: Inspect text coordinates and colors during parsing (using tools like `pdfplumber`) to flag text that matches the background color or is suspiciously small.
-  3. **Semantic Embeddings**: In a production system, we would replace TF-IDF with dense semantic vectors (using `SentenceTransformers` or `Gemini Embeddings`). These models analyze the semantic context of sentences, so disjointed lists of stuffed keywords will yield low alignment compared to structured, coherent experience sentences.
-
-### Q3: Why did you use SQLite by default but design it with PostgreSQL compatibility?
-* **Development Velocity**: SQLite requires no installation, is file-backed, and is ideal for quick local running, testing, and demonstration.
-* **Production Portability**: By using SQLAlchemy ORM, we abstract the database dialect. To swap to PostgreSQL in production, we simply set the `DATABASE_URL` environment variable. The code avoids SQLite-specific syntax (like storing array columns directly, which we serialize as comma-separated text) to ensure seamless migrations.
-
-### Q4: Why did you implement JWT-based stateless authentication instead of session cookies?
-* **Scalability**: JWT (JSON Web Tokens) are stateless. The server verifies the token signature using the secret key without querying the database on every request, which is crucial for high-concurrency SaaS platforms.
-* **Cross-Domain/API-First**: JWTs are easily stored in local storage and attached to HTTP headers, enabling seamless communication across separate domains (FastAPI backend on port 8000, React frontend on port 5173) and supporting mobile or third-party API integrations out-of-the-box.
 
 ---
 
